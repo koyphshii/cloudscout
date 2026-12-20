@@ -3,180 +3,214 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CloudScout | VALORANT & Game Changers Tactical Scouting Engine</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <title>CloudScout | VALORANT Tactical Utility &amp; Anti-Strat War-Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="shell">
+    <div class="topbar-wrap">
       <header class="topbar">
         <div class="brand">
-          <div class="logo">C9</div>
-          <div>
+          <div class="brand-mark">C9</div>
+          <div class="brand-name">
             <h1>CloudScout</h1>
-            <p>VALORANT & Game Changers Tactical Utility, Operator Profiler & Anti-Strat Engine</p>
+            <span class="proto-tag">VCT / GC</span>
           </div>
         </div>
-        <div id="dataset-badge" class="pill">Loading GRID index...</div>
-      </header>
 
-      <section class="filters-bar">
-        <div class="filter">
-          <label for="f-team">Primary / Self Team</label>
-          <select id="f-team"></select>
+        <div class="topbar-right">
+          <div id="dataset-badge" class="status-chip">
+            <span class="live-dot"></span>
+            <span id="dataset-text">Loading tactical index...</span>
+          </div>
+          <button id="btn-export" class="btn-primary" type="button">Copy Coach Dossier</button>
         </div>
-        <div class="filter">
-          <label for="f-opponent">Scout Opponent (Anti-Strat)</label>
-          <select id="f-opponent"><option value="none">Self-Scout Only</option></select>
+      </header>
+    </div>
+
+    <div class="shell">
+      <section class="filters-panel" data-testid="filters-bar">
+        <div class="filters-row">
+          <div class="filter">
+            <label for="f-team">Self Team</label>
+            <select id="f-team"></select>
+          </div>
+          <div class="filter">
+            <label for="f-opponent">Scout Opponent</label>
+            <select id="f-opponent"><option value="none">Self-Scout Only</option></select>
+          </div>
+          <div class="filter">
+            <label for="f-map">Map</label>
+            <select id="f-map"></select>
+          </div>
+          <div class="filter">
+            <label for="f-side">Side</label>
+            <select id="f-side">
+              <option value="all">Both Sides</option>
+              <option value="defender">Defender</option>
+              <option value="attacker">Attacker</option>
+            </select>
+          </div>
+          <button id="btn-more-filters" class="btn-secondary" type="button">More Filters</button>
         </div>
-        <div class="filter">
-          <label for="f-map">Map</label>
-          <select id="f-map"></select>
-        </div>
-        <div class="filter">
-          <label for="f-side">Side</label>
-          <select id="f-side">
-            <option value="all">Both Sides</option>
-            <option value="defender">Defender</option>
-            <option value="attacker">Attacker</option>
-          </select>
-        </div>
-        <div class="filter">
-          <label for="f-category">Utility Type</label>
-          <select id="f-category">
-            <option value="all">All Utility</option>
-            <option value="placeable">Placeable / Sentinel</option>
-            <option value="smoke">Smokes / Vision</option>
-            <option value="recon">Recon / Info</option>
-            <option value="flash">Flashes</option>
-            <option value="damage">Damage / Stall</option>
-          </select>
-        </div>
-        <div class="filter">
-          <label for="f-phase">Round Timing</label>
-          <select id="f-phase">
-            <option value="all">All Phases</option>
-            <option value="early">Early (0-20s)</option>
-            <option value="mid">Mid (20-55s)</option>
-            <option value="late">Late (55s+)</option>
-          </select>
-        </div>
-        <div class="filter">
-          <label for="f-player">Player</label>
-          <select id="f-player"><option value="all">All Players</option></select>
-        </div>
-        <div class="filter">
-          <label for="f-agent">Agent</label>
-          <select id="f-agent"><option value="all">All Agents</option></select>
+
+        <div id="extra-filters" class="filters-extra" style="display: none">
+          <div class="filter">
+            <label for="f-category">Utility Type</label>
+            <select id="f-category">
+              <option value="all">All Utility</option>
+              <option value="placeable">Placeable / Sentinel</option>
+              <option value="smoke">Smokes / Vision</option>
+              <option value="recon">Recon / Info</option>
+              <option value="flash">Flashes</option>
+              <option value="damage">Damage / Stall</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="f-phase">Round Timing</label>
+            <select id="f-phase">
+              <option value="all">All Phases</option>
+              <option value="early">Early (0-20s)</option>
+              <option value="mid">Mid (20-55s)</option>
+              <option value="late">Late (55s+)</option>
+            </select>
+          </div>
+          <div class="filter">
+            <label for="f-player">Player</label>
+            <select id="f-player"><option value="all">All Players</option></select>
+          </div>
+          <div class="filter">
+            <label for="f-agent">Agent</label>
+            <select id="f-agent"><option value="all">All Agents</option></select>
+          </div>
         </div>
       </section>
 
       <div class="grid-main">
-        <section class="card map-card">
-          <div class="card-head">
+        <section class="panel map-panel" data-testid="map-panel">
+          <div class="panel-header">
             <div>
-              <h2 id="map-heading">Tactical Map View</h2>
-              <div id="sample-banner" class="muted">Sample size: -</div>
+              <div class="kicker">2D TACTICAL SPATIAL ENGINE</div>
+              <h2 id="map-heading" class="serif-heading">Tactical Map View</h2>
             </div>
             <div class="layer-toggles">
-              <label><input type="checkbox" id="layer-heat" checked /> Utility Clusters</label>
-              <label><input type="checkbox" id="layer-aim" checked /> Aim Vectors</label>
-              <label><input type="checkbox" id="layer-op" checked /> Op Sightlines</label>
-              <label><input type="checkbox" id="layer-points" /> Raw Casts</label>
+              <label><input type="checkbox" id="layer-heat" checked /> Clusters</label>
+              <label><input type="checkbox" id="layer-aim" checked /> Aim</label>
+              <label><input type="checkbox" id="layer-op" checked /> Op Lines</label>
+              <label><input type="checkbox" id="layer-points" /> Raw</label>
             </div>
           </div>
 
-          <div class="canvas-wrap">
-            <canvas id="tactical-canvas" width="640" height="640"></canvas>
-          </div>
-          <div id="hover-readout" class="hover-bar">
-            Hover any cluster bubble or Operator sightline on the map to inspect exact coordinates, player, and timing.
-          </div>
-
-          <div class="legend">
-            <span><i class="dot cyan"></i> Utility Cluster (size = frequency)</span>
-            <span><i class="dot white"></i> Mean Cast Aim Vector</span>
-            <span><i class="dot gold"></i> Operator Opening Kill Sightline</span>
-            <span><i class="dot red"></i> Operator Standard Kill Sightline</span>
-          </div>
-
-          <div class="sub-card">
-            <div class="sub-head">
-              <span>Utility Timing Distribution (seconds post-freezetime)</span>
-              <span id="setups-count" class="muted"></span>
+          <div class="map-body">
+            <div id="sample-banner" class="sample-strip">Sample size: -</div>
+            <div class="canvas-wrap">
+              <canvas id="tactical-canvas" width="540" height="540"></canvas>
             </div>
-            <div id="timing-bars" class="timing-bars"></div>
-            <div id="default-setups" class="setup-chips"></div>
+            <div id="hover-readout" class="hover-bar">
+              Hover any utility cluster or Operator sightline to inspect coordinates, player, and timing.
+            </div>
+            <div class="legend">
+              <span><i class="dot ice"></i> Utility Cluster</span>
+              <span><i class="dot white"></i> Mean Aim Vector</span>
+              <span><i class="dot gold"></i> Op First Kill</span>
+              <span><i class="dot red"></i> Op Kill Sightline</span>
+            </div>
           </div>
         </section>
 
-        <div class="side-panels">
-          <section class="card">
-            <div class="card-head">
-              <h2>Evidence-Backed Anti-Strat Counter-Calls</h2>
-              <button id="btn-export" class="btn-primary" type="button">Copy Coach Dossier</button>
+        <div class="side-col">
+          <section class="kpi-strip" data-testid="kpi-strip">
+            <div class="kpi-card">
+              <div class="kicker">OP BUY RATE</div>
+              <div id="kpi-op-buy" class="kpi-serif">-</div>
+              <div id="op-sample-pill" class="kpi-sub">Full-buy rounds</div>
             </div>
-            <div id="antistrat-list" class="stack"></div>
-            <div id="self-compare" class="compare-box" style="display: none"></div>
+            <div class="kpi-card">
+              <div class="kicker">OP ROUND WR</div>
+              <div id="kpi-op-wr" class="kpi-serif accent-gold">-</div>
+              <div class="kpi-sub">With Operator</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kicker">RIFLE FULL WR</div>
+              <div id="kpi-rifle-wr" class="kpi-serif">-</div>
+              <div class="kpi-sub">Without Operator</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kicker">OP OPENING DUEL</div>
+              <div id="kpi-op-fk" class="kpi-serif">-</div>
+              <div class="kpi-sub">FK win rate</div>
+            </div>
           </section>
 
-          <section class="card">
-            <div class="card-head">
-              <h2>Operator Economy & Opening Duel Profile</h2>
-              <span id="op-sample-pill" class="badge">n=0</span>
+          <section class="panel intel-panel" data-testid="intel-panel">
+            <div class="tabs">
+              <button type="button" class="tab-btn active" data-tab="antistrat">
+                Anti-Strat Calls <span id="tab-count-anti" class="tab-count">0</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="operator">
+                Operator Players <span id="tab-count-op" class="tab-count">0</span>
+              </button>
+              <button type="button" class="tab-btn" data-tab="clusters">
+                Utility &amp; Timing <span id="tab-count-util" class="tab-count">0</span>
+              </button>
             </div>
-            <div class="kpi-row">
-              <div class="kpi">
-                <div class="kpi-label">Op Buy Rate (Full Buy)</div>
-                <div id="kpi-op-buy" class="kpi-val">-</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Round WR (With Op)</div>
-                <div id="kpi-op-wr" class="kpi-val">-</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Round WR (Rifle Full)</div>
-                <div id="kpi-rifle-wr" class="kpi-val">-</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Op Opening Duel WR</div>
-                <div id="kpi-op-fk" class="kpi-val">-</div>
-              </div>
-            </div>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Player</th>
-                  <th>Op Rds</th>
-                  <th>Op Kills</th>
-                  <th>Op FK</th>
-                  <th>K / Op Rd</th>
-                </tr>
-              </thead>
-              <tbody id="op-players-body"></tbody>
-            </table>
-          </section>
 
-          <section class="card">
-            <div class="card-head">
-              <h2>Top Utility Placement Clusters</h2>
-              <span id="util-timing-pill" class="badge">-</span>
+            <div class="panel-body">
+              <div id="pane-antistrat" class="tab-pane active">
+                <div id="antistrat-list" class="stack"></div>
+                <div id="self-compare" class="compare-box" style="display: none"></div>
+              </div>
+
+              <div id="pane-operator" class="tab-pane" style="display: none">
+                <h4 class="section-subhead">Operator Player Breakdown</h4>
+                <table class="mono-table" data-testid="op-table">
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Op Rds</th>
+                      <th>Op Kills</th>
+                      <th>Op FK</th>
+                      <th>K / Op Rd</th>
+                    </tr>
+                  </thead>
+                  <tbody id="op-players-body"></tbody>
+                </table>
+              </div>
+
+              <div id="pane-clusters" class="tab-pane" style="display: none">
+                <div class="timing-head">
+                  <h4 class="section-subhead" style="margin: 0">Utility Timing (post-freezetime)</h4>
+                  <span id="util-timing-pill" class="mono-muted">-</span>
+                </div>
+                <div id="timing-bars" class="timing-bars"></div>
+                <div id="setups-count" class="mono-muted" style="margin-bottom: 6px"></div>
+                <div id="default-setups" class="setup-chips"></div>
+
+                <h4 class="section-subhead" style="margin-top: 14px">Top Placement Clusters</h4>
+                <table class="mono-table" data-testid="clusters-table">
+                  <thead>
+                    <tr>
+                      <th>Sector</th>
+                      <th>Ability</th>
+                      <th>Player</th>
+                      <th>Casts (Rds)</th>
+                      <th>Avg Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clusters-body"></tbody>
+                </table>
+              </div>
             </div>
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Sector</th>
-                  <th>Top Ability</th>
-                  <th>Top Player</th>
-                  <th>Casts (Rds)</th>
-                  <th>Avg Time</th>
-                </tr>
-              </thead>
-              <tbody id="clusters-body"></tbody>
-            </table>
           </section>
         </div>
       </div>
     </div>
-    <script src="/app.js"></script>
+
+    <script src="./app.js"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 let META = null;
+let STATIC_BUNDLE = null;
 let CURRENT = null;
 
 const el = (id) => document.getElementById(id);
@@ -52,19 +53,19 @@ function drawTacticalCanvas(data) {
   const ctx = canvas.getContext("2d");
   const W = canvas.width;
   const H = canvas.height;
-  const pad = 36;
+  const pad = 34;
   const innerW = W - pad * 2;
   const innerH = H - pad * 2;
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#060a10";
+  ctx.fillStyle = "#07090b";
   ctx.fillRect(0, 0, W, H);
 
   const toX = (nx) => pad + nx * innerW;
   const toY = (ny) => pad + (1 - ny) * innerH;
 
-  // Draw 3x3 tactical sector grid
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+  // Subtle 3x3 tactical sector grid
+  ctx.strokeStyle = "rgba(159, 176, 196, 0.13)";
   ctx.lineWidth = 1;
   for (let i = 0; i <= 3; i++) {
     const gx = pad + (innerW / 3) * i;
@@ -79,41 +80,27 @@ function drawTacticalCanvas(data) {
     ctx.stroke();
   }
 
-  // Draw real VALORANT map callout zones (sites, lanes, mid)
+  // Real VALORANT map callout zones
   const zones = data.utility.map_zones || [];
   if (zones.length > 0) {
     for (const z of zones) {
       const zx = toX(z.nx);
       const zy = toY(z.ny);
       if (z.kind === "site") {
-        ctx.fillStyle = "rgba(0, 174, 239, 0.08)";
-        ctx.strokeStyle = "rgba(0, 174, 239, 0.4)";
-        ctx.lineWidth = 1.2;
+        ctx.fillStyle = "rgba(56, 214, 255, 0.08)";
+        ctx.strokeStyle = "rgba(56, 214, 255, 0.36)";
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(zx - 34, zy - 14, 68, 28, 6);
+        ctx.roundRect(zx - 32, zy - 13, 64, 26, 5);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
-        ctx.font = "bold 11px monospace";
-        ctx.fillText(z.name, zx - 22, zy + 4);
+        ctx.fillStyle = "rgba(224, 246, 255, 0.88)";
+        ctx.font = "600 10px 'JetBrains Mono', monospace";
+        ctx.fillText(z.name, zx - 20, zy + 4);
       } else {
-        ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
-        ctx.font = "10px monospace";
-        ctx.fillText(z.name, zx - 26, zy + 3);
-      }
-    }
-  } else {
-    const rows = ["North", "Center", "South"];
-    const cols = ["West", "Mid", "East"];
-    ctx.fillStyle = "rgba(139, 155, 180, 0.35)";
-    ctx.font = "11px monospace";
-    for (let r = 0; r < 3; r++) {
-      for (let c = 0; c < 3; c++) {
-        ctx.fillText(
-          `${rows[r]}-${cols[c]}`,
-          pad + (innerW / 3) * c + 8,
-          pad + (innerH / 3) * r + 18
-        );
+        ctx.fillStyle = "rgba(159, 176, 196, 0.55)";
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillText(z.name, zx - 24, zy + 3);
       }
     }
   }
@@ -130,12 +117,12 @@ function drawTacticalCanvas(data) {
       const py = toY(pt.ny);
       ctx.fillStyle =
         pt.category === "placeable"
-          ? "rgba(0, 174, 239, 0.55)"
+          ? "rgba(56, 214, 255, 0.6)"
           : pt.category === "smoke"
-            ? "rgba(168, 85, 247, 0.45)"
-            : "rgba(34, 197, 94, 0.4)";
+            ? "rgba(168, 85, 247, 0.5)"
+            : "rgba(52, 211, 153, 0.45)";
       ctx.beginPath();
-      ctx.arc(px, py, 3, 0, Math.PI * 2);
+      ctx.arc(px, py, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -147,27 +134,27 @@ function drawTacticalCanvas(data) {
       const cx = toX(cl.nx);
       const cy = toY(cl.ny);
       const ratio = cl.count / maxCount;
-      const rad = 14 + ratio * 28;
+      const rad = 14 + ratio * 26;
 
       const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, rad);
-      grad.addColorStop(0, `rgba(0, 174, 239, ${0.35 + ratio * 0.45})`);
-      grad.addColorStop(1, "rgba(0, 174, 239, 0)");
+      grad.addColorStop(0, `rgba(56, 214, 255, ${0.32 + ratio * 0.42})`);
+      grad.addColorStop(1, "rgba(56, 214, 255, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, rad, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(0, 174, 239, 0.85)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(56, 214, 255, 0.9)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(cx, cy, 7 + ratio * 8, 0, Math.PI * 2);
       ctx.stroke();
 
       if (showAim) {
-        const ax = cx + cl.aim_x * 26;
-        const ay = cy - cl.aim_y * 26;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.lineWidth = 1.5;
+        const ax = cx + cl.aim_x * 24;
+        const ay = cy - cl.aim_y * 24;
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.88)";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(ax, ay);
@@ -175,7 +162,7 @@ function drawTacticalCanvas(data) {
       }
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 10px monospace";
+      ctx.font = "700 10px 'JetBrains Mono', monospace";
       ctx.fillText(String(cl.count), cx - 6, cy + 3);
     }
   }
@@ -189,52 +176,57 @@ function drawTacticalCanvas(data) {
       const vy = toY(sl.vy);
 
       ctx.strokeStyle = sl.first_kill
-        ? "rgba(245, 158, 11, 0.9)"
-        : "rgba(239, 68, 68, 0.65)";
-      ctx.lineWidth = sl.first_kill ? 2.2 : 1.3;
+        ? "rgba(245, 185, 50, 0.92)"
+        : "rgba(255, 84, 84, 0.72)";
+      ctx.lineWidth = sl.first_kill ? 2.1 : 1.3;
       ctx.beginPath();
       ctx.moveTo(kx, ky);
       ctx.lineTo(vx, vy);
       ctx.stroke();
 
-      // Killer origin marker
-      ctx.fillStyle = sl.first_kill ? "#f59e0b" : "#ef4444";
+      ctx.fillStyle = sl.first_kill ? "#f5b932" : "#ff5454";
       ctx.beginPath();
-      ctx.arc(kx, ky, sl.first_kill ? 4.5 : 3.2, 0, Math.PI * 2);
+      ctx.arc(kx, ky, sl.first_kill ? 4.4 : 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   // Coordinate bounds footer
   const b = data.utility.bounds;
-  ctx.fillStyle = "#8b9bb4";
-  ctx.font = "11px monospace";
+  ctx.fillStyle = "#68788c";
+  ctx.font = "10px 'JetBrains Mono', monospace";
   ctx.fillText(
     `${data.utility.map.toUpperCase()} | X:[${Math.round(b.min_x)}, ${Math.round(b.max_x)}] Y:[${Math.round(b.min_y)}, ${Math.round(b.max_y)}]`,
     pad,
-    H - 12
+    H - 11
   );
 }
 
 function renderReport(data) {
   CURRENT = data;
   const f = data.filters;
-  el("map-heading").textContent = `${f.scouted_team} on ${f.map.toUpperCase()} (${f.side})`;
+  el("map-heading").textContent = `${f.scouted_team} on ${f.map.toUpperCase()}`;
   el("sample-banner").textContent =
-    `Utility sample: n=${data.utility.sample_size.casts} casts across ${data.utility.sample_size.rounds} rounds (${data.utility.sample_size.games} maps) | Op kills: ${data.operator.sample_size.op_kills}`;
+    `n=${data.utility.sample_size.casts} casts across ${data.utility.sample_size.rounds} rounds (${data.utility.sample_size.games} maps) | Op kills: ${data.operator.sample_size.op_kills}`;
 
   drawTacticalCanvas(data);
 
   // Anti-strat callouts
   const antiList = el("antistrat-list");
   antiList.innerHTML = "";
-  for (const c of data.antistrat.callouts) {
+  const callouts = data.antistrat.callouts || [];
+  el("tab-count-anti").textContent = String(callouts.length);
+  for (const c of callouts) {
     const div = document.createElement("div");
     div.className = `callout ${c.priority}`;
     div.innerHTML = `
-      <div class="callout-title">[${c.priority}] ${c.category}: ${c.title}</div>
+      <div class="callout-head">
+        <span class="badge ${c.priority}">${c.priority}</span>
+        <span class="badge CAT">${c.category}</span>
+        <span class="callout-title">${c.title}</span>
+      </div>
       <div class="callout-ev">Evidence: ${c.evidence}</div>
-      <div class="callout-counter">Counter-call: ${c.counter_call}</div>
+      <div class="callout-counter">Counter: ${c.counter_call}</div>
     `;
     antiList.appendChild(div);
   }
@@ -257,11 +249,12 @@ function renderReport(data) {
   el("kpi-op-wr").textContent = `${op.op_round_win_rate_pct}%`;
   el("kpi-rifle-wr").textContent = `${op.no_op_full_buy_win_rate_pct}%`;
   el("kpi-op-fk").textContent = `${op.op_opening_duel.win_rate_pct}%`;
+  el("tab-count-op").textContent = String(op.players.length);
 
   const opBody = el("op-players-body");
   opBody.innerHTML = "";
   if (op.players.length === 0) {
-    opBody.innerHTML = `<tr><td colspan="5" class="muted">No Operator rounds in current filter sample.</td></tr>`;
+    opBody.innerHTML = `<tr><td colspan="5" class="mono-muted">No Operator rounds in current filter sample.</td></tr>`;
   } else {
     for (const p of op.players) {
       const tr = document.createElement("tr");
@@ -270,12 +263,12 @@ function renderReport(data) {
     }
   }
 
-  // Clusters table
+  // Utility timing + clusters
   const tp = data.utility.timing_phases;
   el("util-timing-pill").textContent =
     `Early ${tp.early_0_20s} | Mid ${tp.mid_20_55s} | Late ${tp.late_55s_plus}`;
+  el("tab-count-util").textContent = String(data.utility.clusters.length);
 
-  // Timing histogram bars
   const hist = data.utility.timing_histogram || [];
   const maxHist = Math.max(1, ...hist.map((h) => h.count));
   const barsEl = el("timing-bars");
@@ -292,7 +285,6 @@ function renderReport(data) {
     barsEl.appendChild(col);
   }
 
-  // Default recurring early setups
   const setups = data.utility.default_setups || [];
   el("setups-count").textContent = setups.length ? `${setups.length} recurring early setups` : "";
   const chipsEl = el("default-setups");
@@ -303,12 +295,13 @@ function renderReport(data) {
     chip.textContent = `${s.signature} (${s.rounds}r / ${s.rate_pct}%)`;
     chipsEl.appendChild(chip);
   }
+
   const clBody = el("clusters-body");
   clBody.innerHTML = "";
   if (data.utility.clusters.length === 0) {
-    clBody.innerHTML = `<tr><td colspan="5" class="muted">No utility casts match current filters.</td></tr>`;
+    clBody.innerHTML = `<tr><td colspan="5" class="mono-muted">No utility casts match current filters.</td></tr>`;
   } else {
-    for (const cl of data.utility.clusters.slice(0, 10)) {
+    for (const cl of data.utility.clusters.slice(0, 8)) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${cl.sector}</td><td>${cl.top_ability}</td><td>${cl.top_player}</td><td>${cl.count} (${cl.rounds_seen}r)</td><td>${cl.avg_elapsed_s}s</td>`;
       clBody.appendChild(tr);
@@ -317,26 +310,80 @@ function renderReport(data) {
 }
 
 async function runScout() {
+  const team = el("f-team").value;
+  const opponent = el("f-opponent").value;
+  const map = el("f-map").value;
+  const side = el("f-side").value;
+  const category = el("f-category").value;
+  const phase = el("f-phase").value;
+  const player = el("f-player").value;
+  const agent = el("f-agent").value;
+
+  if (STATIC_BUNDLE) {
+    const key1 = `${team}|${opponent}|${map}|${side}|${category}|${phase}`;
+    const key2 = `${team}|${opponent}|${map}|${side}|all|all`;
+    const key3 = `${team}|${opponent}|${map}|all|${category}|${phase}`;
+    const key4 = `${team}|${opponent}|${map}|all|all|all`;
+    const report =
+      STATIC_BUNDLE.reports[key1] ||
+      STATIC_BUNDLE.reports[key2] ||
+      STATIC_BUNDLE.reports[key3] ||
+      STATIC_BUNDLE.reports[key4] ||
+      Object.values(STATIC_BUNDLE.reports)[0];
+    if (report) renderReport(report);
+    return;
+  }
+
   const params = new URLSearchParams({
-    team: el("f-team").value,
-    opponent: el("f-opponent").value,
-    map: el("f-map").value,
-    side: el("f-side").value,
-    category: el("f-category").value,
-    phase: el("f-phase").value,
-    player: el("f-player").value,
-    agent: el("f-agent").value,
+    team,
+    opponent,
+    map,
+    side,
+    category,
+    phase,
+    player,
+    agent,
   });
   const res = await fetch(`/api/scout?${params.toString()}`);
   const data = await res.json();
   renderReport(data);
 }
 
-async function init() {
-  const res = await fetch("/api/meta");
-  META = await res.json();
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach((p) => {
+        p.style.display = "none";
+      });
+      btn.classList.add("active");
+      const target = el(`pane-${btn.dataset.tab}`);
+      if (target) target.style.display = "block";
+    });
+  });
+}
 
-  el("dataset-badge").textContent =
+async function init() {
+  setupTabs();
+
+  // Try live Python API first; fall back cleanly to standalone synthetic bundle on GitHub Pages
+  try {
+    const res = await fetch("/api/meta");
+    const ct = res.headers.get("content-type") || "";
+    if (res.ok && ct.includes("application/json")) {
+      META = await res.json();
+    }
+  } catch {
+    // static mode
+  }
+
+  if (!META) {
+    const res = await fetch("./demo_bundle.json");
+    STATIC_BUNDLE = await res.json();
+    META = STATIC_BUNDLE.meta;
+  }
+
+  el("dataset-text").textContent =
     `${META.source === "grid" ? "LIVE GRID PRO DATA" : "SYNTHETIC DEMO"} | ${META.series_loaded} series | ${META.games_loaded} maps | ${META.total_casts.toLocaleString()} casts`;
 
   setOptions(
@@ -350,12 +397,21 @@ async function init() {
     { value: "none", label: "Self-Scout Only" }
   );
 
-  // Default to Cloud9 if present
-  const c9 = META.teams.find((t) => t.name === "Cloud9");
+  // Default to Cloud9 self + opponent anti-strat if 2+ teams exist
+  const c9 = META.teams.find((t) => t.name === "Cloud9") || META.teams[0];
   if (c9) el("f-team").value = c9.name;
+  const oppDefault = META.teams.find((t) => t.name !== el("f-team").value);
+  if (oppDefault) el("f-opponent").value = oppDefault.name;
 
   updateDependentFilters();
   await runScout();
+
+  el("btn-more-filters").addEventListener("click", () => {
+    const box = el("extra-filters");
+    const open = box.style.display !== "none";
+    box.style.display = open ? "none" : "grid";
+    el("btn-more-filters").textContent = open ? "More Filters" : "Hide Filters";
+  });
 
   for (const id of ["f-team", "f-opponent"]) {
     el(id).addEventListener("change", () => {
@@ -375,7 +431,7 @@ async function init() {
   el("btn-export").addEventListener("click", () => {
     if (!CURRENT || !CURRENT.dossier_markdown) return;
     navigator.clipboard.writeText(CURRENT.dossier_markdown).then(() => {
-      el("btn-export").textContent = "Copied Dossier!";
+      el("btn-export").textContent = "Copied Dossier";
       setTimeout(() => {
         el("btn-export").textContent = "Copy Coach Dossier";
       }, 1600);
@@ -389,14 +445,14 @@ async function init() {
     const rect = canvas.getBoundingClientRect();
     const mx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
     const my = ((ev.clientY - rect.top) / rect.height) * canvas.height;
-    const pad = 36;
+    const pad = 34;
     const innerW = canvas.width - pad * 2;
     const innerH = canvas.height - pad * 2;
     const toX = (nx) => pad + nx * innerW;
     const toY = (ny) => pad + (1 - ny) * innerH;
 
     let bestCl = null;
-    let bestDist = 28;
+    let bestDist = 26;
     for (const cl of CURRENT.utility.clusters || []) {
       const d = Math.hypot(toX(cl.nx) - mx, toY(cl.ny) - my);
       if (d < bestDist) {
@@ -406,7 +462,7 @@ async function init() {
     }
     if (bestCl) {
       el("hover-readout").textContent =
-        `CLUSTER @ ${bestCl.sector} | ${bestCl.top_player} (${bestCl.top_agent}) -> ${bestCl.top_ability} | n=${bestCl.count} casts in ${bestCl.rounds_seen} rounds | avg ${bestCl.avg_elapsed_s}s`;
+        `CLUSTER @ ${bestCl.sector} | ${bestCl.top_player} (${bestCl.top_agent}) -> ${bestCl.top_ability} | n=${bestCl.count} casts (${bestCl.rounds_seen}r) | avg ${bestCl.avg_elapsed_s}s`;
       return;
     }
 
@@ -414,7 +470,7 @@ async function init() {
       const d = Math.hypot(toX(sl.kx) - mx, toY(sl.ky) - my);
       if (d < 16) {
         el("hover-readout").textContent =
-          `OP SIGHTLINE @ ${sl.sector} | ${sl.killer} -> ${sl.victim} (Round ${sl.round}, ${sl.elapsed_s}s${sl.first_kill ? ", FIRST KILL" : ""})`;
+          `OP SIGHTLINE @ ${sl.sector} | ${sl.killer} -> ${sl.victim} (R${sl.round}, ${sl.elapsed_s}s${sl.first_kill ? ", FIRST KILL" : ""})`;
         return;
       }
     }

@@ -2,6 +2,16 @@
 
 Tactical utility placement, Operator economy/angle profiler, and evidence-backed anti-strat scouting platform for **VALORANT** and **VALORANT Game Changers** coaches (built for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 1).
 
+- **Live Tactical War-Room (standalone synthetic demo):** https://koyphshii.github.io/cloudscout/
+- **Narrated HD Demo Video (spotlighted with subtitles):** https://koyphshii.github.io/cloudscout/demo.mp4
+
+## Screenshots
+
+![Streaming GRID engine and zero-leak CI verification](docs/screenshots/cs_slide_01_engine.png)
+![2D VALORANT tactical map callouts, utility timing histogram, and placement clusters](docs/screenshots/cs_slide_02_map_clusters.png)
+![Operator economy KPIs and gold first-kill sightlines](docs/screenshots/cs_slide_03_operator.png)
+![Evidence-backed anti-strat counter-calls and 1-click coach dossier](docs/screenshots/cs_slide_04_antistrat.png)
+
 ## What it solves
 
 Coaches prepping for VCT Americas or Game Changers matches need fast, visual, evidence-backed scouting answers without watching 10 hours of VODs or guessing from ungrounded chat responses:
