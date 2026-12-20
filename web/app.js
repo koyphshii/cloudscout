@@ -79,18 +79,42 @@ function drawTacticalCanvas(data) {
     ctx.stroke();
   }
 
-  // Sector labels
-  const rows = ["North", "Center", "South"];
-  const cols = ["West", "Mid", "East"];
-  ctx.fillStyle = "rgba(139, 155, 180, 0.35)";
-  ctx.font = "11px monospace";
-  for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 3; c++) {
-      ctx.fillText(
-        `${rows[r]}-${cols[c]}`,
-        pad + (innerW / 3) * c + 8,
-        pad + (innerH / 3) * r + 18
-      );
+  // Draw real VALORANT map callout zones (sites, lanes, mid)
+  const zones = data.utility.map_zones || [];
+  if (zones.length > 0) {
+    for (const z of zones) {
+      const zx = toX(z.nx);
+      const zy = toY(z.ny);
+      if (z.kind === "site") {
+        ctx.fillStyle = "rgba(0, 174, 239, 0.08)";
+        ctx.strokeStyle = "rgba(0, 174, 239, 0.4)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(zx - 34, zy - 14, 68, 28, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(z.name, zx - 22, zy + 4);
+      } else {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+        ctx.font = "10px monospace";
+        ctx.fillText(z.name, zx - 26, zy + 3);
+      }
+    }
+  } else {
+    const rows = ["North", "Center", "South"];
+    const cols = ["West", "Mid", "East"];
+    ctx.fillStyle = "rgba(139, 155, 180, 0.35)";
+    ctx.font = "11px monospace";
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        ctx.fillText(
+          `${rows[r]}-${cols[c]}`,
+          pad + (innerW / 3) * c + 8,
+          pad + (innerH / 3) * r + 18
+        );
+      }
     }
   }
 
@@ -250,6 +274,35 @@ function renderReport(data) {
   const tp = data.utility.timing_phases;
   el("util-timing-pill").textContent =
     `Early ${tp.early_0_20s} | Mid ${tp.mid_20_55s} | Late ${tp.late_55s_plus}`;
+
+  // Timing histogram bars
+  const hist = data.utility.timing_histogram || [];
+  const maxHist = Math.max(1, ...hist.map((h) => h.count));
+  const barsEl = el("timing-bars");
+  barsEl.innerHTML = "";
+  for (const h of hist) {
+    const pct = Math.max(4, Math.round((h.count / maxHist) * 100));
+    const col = document.createElement("div");
+    col.className = "t-col";
+    col.innerHTML = `
+      <div class="t-lbl">${h.count}</div>
+      <div class="t-bar-wrap"><div class="t-bar" style="height:${pct}%"></div></div>
+      <div class="t-lbl">${h.bucket}</div>
+    `;
+    barsEl.appendChild(col);
+  }
+
+  // Default recurring early setups
+  const setups = data.utility.default_setups || [];
+  el("setups-count").textContent = setups.length ? `${setups.length} recurring early setups` : "";
+  const chipsEl = el("default-setups");
+  chipsEl.innerHTML = "";
+  for (const s of setups.slice(0, 5)) {
+    const chip = document.createElement("span");
+    chip.className = "setup-chip";
+    chip.textContent = `${s.signature} (${s.rounds}r / ${s.rate_pct}%)`;
+    chipsEl.appendChild(chip);
+  }
   const clBody = el("clusters-body");
   clBody.innerHTML = "";
   if (data.utility.clusters.length === 0) {
@@ -327,6 +380,44 @@ async function init() {
         el("btn-export").textContent = "Copy Coach Dossier";
       }, 1600);
     });
+  });
+
+  // Interactive hover inspector on tactical canvas
+  el("tactical-canvas").addEventListener("mousemove", (ev) => {
+    if (!CURRENT) return;
+    const canvas = el("tactical-canvas");
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * canvas.width;
+    const my = ((ev.clientY - rect.top) / rect.height) * canvas.height;
+    const pad = 36;
+    const innerW = canvas.width - pad * 2;
+    const innerH = canvas.height - pad * 2;
+    const toX = (nx) => pad + nx * innerW;
+    const toY = (ny) => pad + (1 - ny) * innerH;
+
+    let bestCl = null;
+    let bestDist = 28;
+    for (const cl of CURRENT.utility.clusters || []) {
+      const d = Math.hypot(toX(cl.nx) - mx, toY(cl.ny) - my);
+      if (d < bestDist) {
+        bestDist = d;
+        bestCl = cl;
+      }
+    }
+    if (bestCl) {
+      el("hover-readout").textContent =
+        `CLUSTER @ ${bestCl.sector} | ${bestCl.top_player} (${bestCl.top_agent}) -> ${bestCl.top_ability} | n=${bestCl.count} casts in ${bestCl.rounds_seen} rounds | avg ${bestCl.avg_elapsed_s}s`;
+      return;
+    }
+
+    for (const sl of CURRENT.operator.sightlines || []) {
+      const d = Math.hypot(toX(sl.kx) - mx, toY(sl.ky) - my);
+      if (d < 16) {
+        el("hover-readout").textContent =
+          `OP SIGHTLINE @ ${sl.sector} | ${sl.killer} -> ${sl.victim} (Round ${sl.round}, ${sl.elapsed_s}s${sl.first_kill ? ", FIRST KILL" : ""})`;
+        return;
+      }
+    }
   });
 }
 

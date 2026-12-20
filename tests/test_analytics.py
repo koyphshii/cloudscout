@@ -52,6 +52,9 @@ def test_utility_operator_and_antistrat_pipeline():
     assert util["sample_size"]["rounds"] > 0
     assert len(util["clusters"]) > 0
     assert "sector" in util["clusters"][0]
+    assert len(util["map_zones"]) >= 5
+    assert len(util["timing_histogram"]) == 5
+    assert sum(b["count"] for b in util["timing_histogram"]) == util["sample_size"]["casts"]
 
     op = analyze_operator(ds, team="Demo Squad Alpha", map_name="ascent")
     assert op["sample_size"]["total_rounds"] == 20

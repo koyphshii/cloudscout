@@ -88,12 +88,24 @@
           <div class="canvas-wrap">
             <canvas id="tactical-canvas" width="640" height="640"></canvas>
           </div>
+          <div id="hover-readout" class="hover-bar">
+            Hover any cluster bubble or Operator sightline on the map to inspect exact coordinates, player, and timing.
+          </div>
 
           <div class="legend">
             <span><i class="dot cyan"></i> Utility Cluster (size = frequency)</span>
             <span><i class="dot white"></i> Mean Cast Aim Vector</span>
             <span><i class="dot gold"></i> Operator Opening Kill Sightline</span>
             <span><i class="dot red"></i> Operator Standard Kill Sightline</span>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <span>Utility Timing Distribution (seconds post-freezetime)</span>
+              <span id="setups-count" class="muted"></span>
+            </div>
+            <div id="timing-bars" class="timing-bars"></div>
+            <div id="default-setups" class="setup-chips"></div>
           </div>
         </section>
 

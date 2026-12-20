@@ -4,7 +4,20 @@ import math
 from collections import Counter, defaultdict
 from typing import Any
 
+from .map_zones import get_map_zones, resolve_callout
 from .models import KillRecord, LoadedDataset, MapBounds, RoundSnapshot, UtilityCast
+
+
+def _timing_bucket(elapsed_s: float) -> str:
+    if elapsed_s <= 10.0:
+        return "0-10s"
+    if elapsed_s <= 20.0:
+        return "10-20s"
+    if elapsed_s <= 35.0:
+        return "20-35s"
+    if elapsed_s <= 55.0:
+        return "35-55s"
+    return "55s+"
 
 
 def _timing_phase(elapsed_s: float) -> str:
@@ -99,7 +112,9 @@ def analyze_utility(
     ability_counts: Counter[str] = Counter()
     agent_counts: Counter[str] = Counter()
     phase_counts: Counter[str] = Counter()
+    bucket_counts: Counter[str] = Counter()
     category_counts: Counter[str] = Counter()
+    round_early_fingerprints: dict[tuple[str, int], set[str]] = defaultdict(set)
 
     for c in casts:
         nx, ny = bounds.normalize(c.x, c.y)
@@ -109,7 +124,12 @@ def analyze_utility(
         ability_counts[c.ability] += 1
         agent_counts[c.agent] += 1
         phase_counts[_timing_phase(c.round_elapsed_s)] += 1
+        bucket_counts[_timing_bucket(c.round_elapsed_s)] += 1
         category_counts[c.category] += 1
+
+        callout = resolve_callout(effective_map, nx, ny, bounds.sector_label(c.x, c.y))
+        if c.round_elapsed_s <= 25.0 and c.category in ("placeable", "smoke", "recon"):
+            round_early_fingerprints[(c.game_id, c.round_num)].add(f"{c.agent}:{c.ability}@{callout}")
 
         if len(points) < 600:
             points.append(
@@ -125,6 +145,7 @@ def analyze_utility(
                     "side": c.side,
                     "elapsed_s": c.round_elapsed_s,
                     "round": c.round_num,
+                    "callout": callout,
                 }
             )
 
@@ -138,8 +159,10 @@ def analyze_utility(
         nx, ny = bounds.normalize(avg_x, avg_y)
         top_ab, top_ab_cnt = Counter(i.ability for i in items).most_common(1)[0]
         top_pl, _ = Counter(i.player_name for i in items).most_common(1)[0]
+        top_ag, _ = Counter(i.agent for i in items).most_common(1)[0]
         avg_t = sum(i.round_elapsed_s for i in items) / len(items)
         round_cov = len({(i.game_id, i.round_num) for i in items})
+        sector = resolve_callout(effective_map, nx, ny, bounds.sector_label(avg_x, avg_y))
         clusters.append(
             {
                 "cell": [bx, by],
@@ -149,20 +172,37 @@ def analyze_utility(
                 "y": round(avg_y, 1),
                 "aim_x": round(avg_vx / norm_v, 3),
                 "aim_y": round(avg_vy / norm_v, 3),
-                "sector": bounds.sector_label(avg_x, avg_y),
+                "sector": sector,
                 "count": len(items),
                 "rounds_seen": round_cov,
                 "top_ability": top_ab,
                 "top_ability_count": top_ab_cnt,
                 "top_player": top_pl,
+                "top_agent": top_ag,
                 "avg_elapsed_s": round(avg_t, 1),
             }
         )
 
     clusters.sort(key=lambda c: -c["count"])
 
+    # Detect recurring early-round setups (pairs of early utility casts seen together across rounds)
+    setup_counter: Counter[str] = Counter()
+    for items_set in round_early_fingerprints.values():
+        for token in items_set:
+            setup_counter[token] += 1
+    default_setups = [
+        {
+            "signature": sig,
+            "rounds": cnt,
+            "rate_pct": round((cnt / max(1, len(unique_rounds))) * 100.0, 1),
+        }
+        for sig, cnt in setup_counter.most_common(6)
+        if cnt >= 2
+    ]
+
     return {
         "map": effective_map,
+        "map_zones": get_map_zones(effective_map),
         "bounds": {
             "min_x": bounds.min_x,
             "min_y": bounds.min_y,
@@ -181,6 +221,11 @@ def analyze_utility(
             "mid_20_55s": phase_counts["mid"],
             "late_55s_plus": phase_counts["late"],
         },
+        "timing_histogram": [
+            {"bucket": b, "count": bucket_counts[b]}
+            for b in ("0-10s", "10-20s", "20-35s", "35-55s", "55s+")
+        ],
+        "default_setups": default_setups,
         "categories": dict(category_counts),
         "clusters": clusters[:24],
         "points": points,
@@ -280,7 +325,7 @@ def analyze_operator(
     for k in op_kills[:150]:
         knx, kny = bounds.normalize(k.killer_x, k.killer_y)
         vnx, vny = bounds.normalize(k.victim_x, k.victim_y)
-        sec = bounds.sector_label(k.killer_x, k.killer_y)
+        sec = resolve_callout(effective_map, knx, kny, bounds.sector_label(k.killer_x, k.killer_y))
         sector_counter[sec] += 1
         sightlines.append(
             {
