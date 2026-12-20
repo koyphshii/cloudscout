@@ -366,15 +366,18 @@ function setupTabs() {
 async function init() {
   setupTabs();
 
-  // Try live Python API first; fall back cleanly to standalone synthetic bundle on GitHub Pages
-  try {
-    const res = await fetch("/api/meta");
-    const ct = res.headers.get("content-type") || "";
-    if (res.ok && ct.includes("application/json")) {
-      META = await res.json();
+  // Skip /api/meta probe on static GitHub Pages so console stays 100% error-free
+  const isStaticHost = window.location.hostname.endsWith("github.io");
+  if (!isStaticHost) {
+    try {
+      const res = await fetch("/api/meta");
+      const ct = res.headers.get("content-type") || "";
+      if (res.ok && ct.includes("application/json")) {
+        META = await res.json();
+      }
+    } catch {
+      // static mode
     }
-  } catch {
-    // static mode
   }
 
   if (!META) {
